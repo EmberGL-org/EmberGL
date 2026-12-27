@@ -185,7 +185,7 @@ void rasterizer::clear_depth(e_clear_depth clear_depth_)
 
   // clear hi-z
   if(m_cfg.depth.hiz_data)
-    mem_set(m_cfg.depth.hiz_data, clear_depth_==cleardepth_max?0xff:0x00, num_tile_buffer_pixels/rasterizer_hiz_tile_pixels);
+    mem_set(m_cfg.depth.hiz_data, clear_depth_==cleardepth_max?0xff:0x00, sizeof(uint16_t)*(num_tile_buffer_pixels/rasterizer_hiz_tile_pixels));
 }
 //----
 
@@ -346,7 +346,7 @@ void rasterizer::rasterize_tile(const render_target_cfg &rt_cfg_, rasterizer_til
         else
         {
           // get min hi-z for cluster region
-          uint16_t min_hiz=0;
+          uint16_t min_hiz=0xffff;
           do
           {
             const uint16_t *hiz_scan_end=hiz_buf+hiz_test_width;
@@ -592,7 +592,7 @@ void rasterizer::update_hiz(const rasterizer::result &res_, e_hiz_mode hiz_mode_
         // update hi-z tile
         const T *zbuf=zbuf_base+hiz_x+hiz_y*m_tiling.tile_width();
         const T *zbuf_end=zbuf+m_tiling.tile_width()*rasterizer_hiz_tile_width;
-        T tile_minz=0;
+        T tile_minz=zbuf[0];
         do
         {
           // update hi-z tile scanline
